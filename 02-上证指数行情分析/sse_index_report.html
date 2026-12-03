@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>上证指数近10个交易日行情速览 + 新手数据分析环境准备清单</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<style>
+  :root {
+    --ink: #1f2328;
+    --ink-2: #5f6368;
+    --ink-3: #8b9198;
+    --line: #e6e8eb;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --up: #d93b3b;
+    --down: #2e9e5b;
+    --brand: #185fa5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; letter-spacing: .2px; }
+  h2 { font-size: 17px; font-weight: 600; margin: 0 0 16px; padding-left: 10px; border-left: 3px solid var(--brand); }
+  h3 { font-size: 14.5px; font-weight: 600; margin: 22px 0 8px; }
+  h3:first-of-type { margin-top: 8px; }
+  p { margin: 0 0 10px; }
+  .sub { color: var(--ink-2); font-size: 13px; margin: 0; }
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 4px 0 4px; }
+  .metric { background: var(--bg); border-radius: 8px; padding: 12px 14px; }
+  .metric .k { font-size: 12px; color: var(--ink-2); margin-bottom: 4px; }
+  .metric .v { font-size: 21px; font-weight: 600; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .metric .n { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+  .up { color: var(--up); }
+  .down { color: var(--down); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tabs button {
+    font: inherit; font-size: 13px; padding: 5px 14px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink-2); border-radius: 6px;
+  }
+  .tabs button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .chart { width: 100%; height: 360px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { background: var(--bg); color: var(--ink-2); font-weight: 600; font-size: 12px; }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr:hover { background: #fafbfc; }
+  .note { font-size: 12px; color: var(--ink-3); margin-top: 12px; line-height: 1.7; }
+  .layers { display: grid; gap: 10px; margin: 14px 0 6px; }
+  .layer { display: flex; gap: 14px; align-items: flex-start; background: var(--bg); border-radius: 8px; padding: 12px 16px; }
+  .layer .tag {
+    flex: 0 0 84px; font-size: 12px; font-weight: 600; color: var(--brand);
+    background: #e8f1fb; border-radius: 5px; text-align: center; padding: 3px 0; margin-top: 2px;
+  }
+  .layer .body { flex: 1; }
+  .layer .body b { font-size: 13.5px; }
+  .layer .body p { margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
+  ul { margin: 6px 0 12px; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  code {
+    font-family: Consolas, "Courier New", monospace; font-size: 12.5px;
+    background: #f0f2f5; border-radius: 4px; padding: 1px 5px; color: #b03a3a;
+  }
+  .kv { display: grid; grid-template-columns: 150px 1fr; gap: 6px 16px; font-size: 13px; }
+  .kv .k { color: var(--ink-2); }
+  .disc { font-size: 12px; color: var(--ink-3); border-top: 1px dashed var(--line); margin-top: 20px; padding-top: 14px; line-height: 1.75; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="card">
+    <h1>上证指数 · 近 10 个交易日行情速览</h1>
+    <p class="sub">统计区间：2026-09-07 至 2026-09-18（10 个交易日）　数据来源：腾讯自选股行情接口（westock-data），截至 2026-09-18 收盘</p>
+    <div class="metrics">
+      <div class="metric">
+        <div class="k">最新收盘</div>
+        <div class="v">3,911.87</div>
+        <div class="n">2026-09-18</div>
+      </div>
+      <div class="metric">
+        <div class="k">当日涨跌幅</div>
+        <div class="v up">+0.94%</div>
+        <div class="n">上涨 36.27 点</div>
+      </div>
+      <div class="metric">
+        <div class="k">近 10 日区间涨跌</div>
+        <div class="v down">-0.46%</div>
+        <div class="n">3930.12 → 3911.87</div>
+      </div>
+      <div class="metric">
+        <div class="k">区间最高 / 最低</div>
+        <div class="v" style="font-size:17px">3,951.51 / 3,864.28</div>
+        <div class="n">09-09 / 09-15</div>
+      </div>
+      <div class="metric">
+        <div class="k">区间振幅</div>
+        <div class="v">2.22%</div>
+        <div class="n">高点较低点高 87.23 点</div>
+      </div>
+      <div class="metric">
+        <div class="k">10 日累计成交额</div>
+        <div class="v" style="font-size:17px">8.70 万亿元</div>
+        <div class="n">日均 8,702 亿元</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>走势图</h2>
+    <div class="tabs">
+      <button id="tab-chart" class="on" onclick="switchView('chart')">图</button>
+      <button id="tab-table" onclick="switchView('table')">表</button>
+    </div>
+    <div id="view-chart">
+      <div id="chart-line" class="chart"></div>
+      <div id="chart-bar" class="chart" style="height:280px;"></div>
+    </div>
+    <div id="view-table" style="display:none;">
+      <table>
+        <thead>
+          <tr>
+            <th>交易日</th><th>开盘</th><th>收盘</th><th>最高</th><th>最低</th>
+            <th>涨跌幅</th><th>成交额（亿元）</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="note">
+      图注：折线为每日收盘点位，点位颜色按 A 股惯例标注当日涨跌（红＝涨、绿＝跌）；下方柱状图为每日涨跌幅。
+      数据来源：腾讯自选股行情接口（westock-data），日 K 线口径，时点 2026-09-18。区间涨跌幅已与该接口预置的「近 10 日涨跌幅 -0.46%」交叉校验一致。
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>怎么读这 10 天</h2>
+    <p><b>一句话：横盘偏弱，先跌后稳。</b>区间内 5 涨 5 跌，但跌的天数集中在中段，把指数从 3,951.51 一路压到 3,864.28，09-16 起连续 3 天企稳回升，最后一天放量收涨 0.94%，收回了大半跌幅。</p>
+    <ul>
+      <li><b>09-09 是区间顶</b>：收 3,951.51 点，此后 3 个交易日连续回落。</li>
+      <li><b>09-11 是砸盘日</b>：单日 -1.18%，成交额反而放到 9,582 亿，属于放量下跌，是这 10 天里最需要留意的一根。</li>
+      <li><b>09-15 见区间底</b>：3,864.28 点，成交额缩到 7,640 亿，量能萎缩通常意味着抛压衰减。</li>
+      <li><b>09-18 放量企稳</b>：成交额 9,942 亿为区间最高，指数 +0.94%，量价配合是这 10 天里信号最正面的一天。</li>
+    </ul>
+    <p class="note">以上为对公开行情数据的客观描述，不含任何买卖判断或操作建议。</p>
+  </div>
+
+  <div class="card">
+    <h2>附：本科生做 AI 大数据统计，这台电脑要准备什么</h2>
+    <p>先说结论：<b>不需要装「大数据」工具</b>。Hadoop / Spark / 集群那一套是处理 TB 级数据用的，你本科阶段的数据量基本在「几十万行 × 几十列」以内，一台普通笔记本 + Python 就够了。真正要准备好的是下面五层，从下往上装。</p>
+
+    <div class="layers">
+      <div class="layer">
+        <div class="tag">第 1 层</div>
+        <div class="body">
+          <b>硬件与系统</b>
+          <p>Windows 10/11 64 位。内存 8GB 是底线、16GB 才舒服（pandas 读百万行很吃内存）；硬盘 SSD 512GB 以上，留 ≥30GB 给 Python 环境；<b>不需要独立显卡</b>，除非你要跑本地大模型。别为了这门课专门换电脑。</p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="tag">第 2 层</div>
+        <div class="body">
+          <b>Python 运行环境</b>
+          <p>装 <b>Python 3.12</b>（官网 python.org，安装第一步务必勾选 <code>Add python.exe to PATH</code>）。你已经装了 3.8.10，版本偏老，建议再装一个 3.12 并学会用 <code>py -3.12</code> 指定版本。核心概念：<b>一个项目一个虚拟环境</b>，<code>python -m venv .venv</code> 建、<code>.venv\Scripts\activate</code> 进、<code>pip install</code> 装，这样不会把全局环境装乱。</p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="tag">第 3 层</div>
+        <div class="body">
+          <b>必装的分析库</b>
+          <p><code>pandas</code>（数据表）<code>numpy</code>（数值）<code>matplotlib</code> / <code>seaborn</code>（画图）<code>openpyxl</code>（读写 Excel）<code>requests</code>（抓数据）<code>jupyterlab</code>（交互式记事本）<code>scipy</code> / <code>statsmodels</code>（统计检验）<code>scikit-learn</code>（机器学习入门）。一条命令搞定：<code>pip install pandas numpy matplotlib seaborn openpyxl requests jupyterlab scipy statsmodels scikit-learn</code></p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="tag">第 4 层</div>
+        <div class="body">
+          <b>写代码的工具</b>
+          <p><b>VS Code</b>（免费、推荐）+ 两个扩展：<code>Python</code> 和 <code>Jupyter</code>。这样你能在 VS Code 里直接开 notebook，边写边看结果和图，是学生做数据分析最主流的组合。不习惯的话也可以用 Anaconda（一站式自带全部库，代价是体积 3–5GB、启动慢）。</p>
+        </div>
+      </div>
+      <div class="layer">
+        <div class="tag">第 5 层</div>
+        <div class="body">
+          <b>数据来源 + AI 工具侧</b>
+          <p>财经数据首选免费开源库 <b>AkShare</b>（<code>pip install akshare</code>，A 股/宏观/基金全都有）或 <b>Tushare</b>；通用数据用国家统计局、Kaggle、和鲸社区。<b>AI 工具这一侧你其实不用装东西</b>——像我刚才取上证指数数据，走的是平台自带的数据连接器，本机只要能联网就行。但如果你想在自己电脑上复现同样的分析，上面第 2–4 层必须装齐。</p>
+        </div>
+      </div>
+    </div>
+
+    <h3>再加三个「迟早会用到」的</h3>
+    <ul>
+      <li><b>Git + 一个 GitHub 账号</b>：代码和作业的版本管理，也是你以后简历上的东西。装 Git for Windows 即可。</li>
+      <li><b>SQL 工具</b>：DB Browser for SQLite（轻量）或 DBeaver。真实工作中「大数据统计」一半时间在写 SQL，早点接触。</li>
+      <li><b>Node.js</b>：部分 AI 工具、CLI 插件、MCP 服务需要它做运行时，装了不亏。</li>
+    </ul>
+
+    <h3>新手最容易踩的 5 个坑</h3>
+    <ul>
+      <li><b>中文路径</b>：项目目录别用中文、别带空格，否则某些库会莫名报错。你的工作目录 <code>C:\Users\Lenovo\WorkBuddy\2026-09-18-15-19-20</code> 是合规的，保持这个习惯。</li>
+      <li><b>编码问题</b>：Windows 上读 CSV 报 <code>UnicodeDecodeError</code>，加参数 <code>encoding='utf-8-sig'</code> 基本能解决。</li>
+      <li><b>全局装包</b>：所有包都往全局 Python 里装，早晚会冲突。坚持用虚拟环境。</li>
+      <li><b>不保留原始数据</b>：改数据前先另存一份原始副本，清洗结果写到新文件，别覆盖原表。</li>
+      <li><b>数据不标来源和时点</b>：金融数据必须写清「哪个源 + 哪一天的收盘」，同一份报告里两处数字对不上就全废了。</li>
+    </ul>
+
+    <h3>一句话的装备清单</h3>
+    <div class="kv">
+      <div class="k">必装</div><div>Python 3.12 · VS Code + Python/Jupyter 扩展 · pandas/numpy/matplotlib/openpyxl</div>
+      <div class="k">强烈建议</div><div>JupyterLab · AkShare · Git · 虚拟环境（venv）</div>
+      <div class="k">按需</div><div>Anaconda · DBeaver/SQLite · MySQL · seaborn/scikit-learn/statsmodels</div>
+      <div class="k">暂时不用碰</div><div>Hadoop · Spark · Flink · 数据仓库 · GPU 显卡</div>
+    </div>
+    <p class="note" style="margin-top:16px;">补充：你当前这台机器上已经存在 Python 3.8.10 和 Node.js 22.22.2 两个运行时，说明基础环境不算空白——缺的主要是 Python 3.12、VS Code 和数据分析三件套。</p>
+  </div>
+
+  <div class="card">
+    <p class="disc"><b>数据说明</b>：本报告行情数据来自腾讯自选股行情接口（westock-data），为日 K 线口径，数据时点为 2026-09-18 收盘，属于公开市场数据。区间涨跌幅以 2026-09-04 收盘价 3930.12 点为基准计算，并与数据源预置的「近 10 日涨跌幅 -0.46%」交叉校验一致。<br><br><b>免责声明</b>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</p>
+  </div>
+
+</div>
+
+<script>
+var DATES = ['09-07', '09-08', '09-09', '09-10', '09-11', '09-14', '09-15', '09-16', '09-17', '09-18'];
+var FULL_DATES = ['2026-09-07', '2026-09-08', '2026-09-09', '2026-09-10', '2026-09-11', '2026-09-14', '2026-09-15', '2026-09-16', '2026-09-17', '2026-09-18'];
+var OPEN = [3942.51, 3935.55, 3943.92, 3939.09, 3910.92, 3867.02, 3879.73, 3861.75, 3877.00, 3891.96];
+var CLOSE = [3932.70, 3940.55, 3951.51, 3934.40, 3888.11, 3885.33, 3864.28, 3891.60, 3875.60, 3911.87];
+var HIGH = [3948.42, 3951.32, 3958.12, 3949.25, 3912.32, 3895.51, 3891.62, 3894.66, 3898.84, 3919.67];
+var LOW = [3916.49, 3925.72, 3933.47, 3927.35, 3852.03, 3867.02, 3858.15, 3842.72, 3866.89, 3888.50];
+var PCT = [0.07, 0.20, 0.28, -0.43, -1.18, -0.07, -0.54, 0.71, -0.41, 0.94];
+var AMT = [8979.04, 9155.66, 8737.35, 7796.73, 9581.86, 7792.81, 7639.83, 8711.41, 8687.73, 9941.69];
+var UP_COLOR = '#d93b3b';
+var DOWN_COLOR = '#2e9e5b';
+
+function buildTable() {
+  var rows = '';
+  for (var i = 0; i < DATES.length; i++) {
+    var cls = PCT[i] >= 0 ? 'up' : 'down';
+    var sign = PCT[i] >= 0 ? '+' : '';
+    rows += '<tr>'
+      + '<td>' + FULL_DATES[i] + '</td>'
+      + '<td>' + OPEN[i].toFixed(2) + '</td>'
+      + '<td>' + CLOSE[i].toFixed(2) + '</td>'
+      + '<td>' + HIGH[i].toFixed(2) + '</td>'
+      + '<td>' + LOW[i].toFixed(2) + '</td>'
+      + '<td class="' + cls + '">' + sign + PCT[i].toFixed(2) + '%</td>'
+      + '<td>' + AMT[i].toFixed(2) + '</td>'
+      + '</tr>';
+  }
+  document.getElementById('tbody').innerHTML = rows;
+}
+
+function switchView(which) {
+  var isChart = which === 'chart';
+  document.getElementById('view-chart').style.display = isChart ? '' : 'none';
+  document.getElementById('view-table').style.display = isChart ? 'none' : '';
+  document.getElementById('tab-chart').className = isChart ? 'on' : '';
+  document.getElementById('tab-table').className = isChart ? '' : 'on';
+  if (isChart) { resizeCharts(); }
+}
+
+var lineChart = null;
+var barChart = null;
+
+function resizeCharts() {
+  if (lineChart) { lineChart.resize(); }
+  if (barChart) { barChart.resize(); }
+}
+
+function renderCharts() {
+  var points = [];
+  for (var i = 0; i < CLOSE.length; i++) {
+    points.push({
+      value: CLOSE[i],
+      itemStyle: { color: PCT[i] >= 0 ? UP_COLOR : DOWN_COLOR }
+    });
+  }
+
+  lineChart = echarts.init(document.getElementById('chart-line'));
+  lineChart.setOption({
+    title: { text: '上证指数每日收盘点位', left: 0, top: 0, textStyle: { fontSize: 14, fontWeight: 600, color: '#1f2328' } },
+    tooltip: {
+      trigger: 'axis',
+      valueFormatter: function (v) { return v.toFixed(2) + ' 点'; }
+    },
+    grid: { left: 56, right: 20, top: 44, bottom: 34 },
+    xAxis: {
+      type: 'category',
+      data: DATES,
+      boundaryGap: false,
+      axisLine: { lineStyle: { color: '#e6e8eb' } },
+      axisLabel: { color: '#5f6368', fontSize: 11 }
+    },
+    yAxis: {
+      type: 'value',
+      min: 3845,
+      max: 3965,
+      name: '点位',
+      nameTextStyle: { color: '#8b9198', fontSize: 11 },
+      axisLine: { show: false },
+      axisLabel: { color: '#5f6368', fontSize: 11 },
+      splitLine: { lineStyle: { color: '#f0f2f5' } }
+    },
+    series: [{
+      name: '收盘点位',
+      type: 'line',
+      data: points,
+      symbolSize: 8,
+      lineStyle: { width: 2, color: '#185fa5' },
+      itemStyle: { borderColor: '#ffffff', borderWidth: 1.5 },
+      label: { show: false },
+      markPoint: {
+        symbolSize: 0,
+        data: [
+          { type: 'max', name: '区间最高' },
+          { type: 'min', name: '区间最低' }
+        ]
+      }
+    }]
+  });
+
+  barChart = echarts.init(document.getElementById('chart-bar'));
+  barChart.setOption({
+    title: { text: '每日涨跌幅（%）', left: 0, top: 0, textStyle: { fontSize: 14, fontWeight: 600, color: '#1f2328' } },
+    tooltip: {
+      trigger: 'axis',
+      valueFormatter: function (v) { return (v >= 0 ? '+' : '') + v.toFixed(2) + '%'; }
+    },
+    grid: { left: 56, right: 20, top: 44, bottom: 34 },
+    xAxis: {
+      type: 'category',
+      data: DATES,
+      axisLine: { lineStyle: { color: '#e6e8eb' } },
+      axisLabel: { color: '#5f6368', fontSize: 11 }
+    },
+    yAxis: {
+      type: 'value',
+      name: '%',
+      nameTextStyle: { color: '#8b9198', fontSize: 11 },
+      axisLine: { show: false },
+      axisLabel: { color: '#5f6368', fontSize: 11 },
+      splitLine: { lineStyle: { color: '#f0f2f5' } }
+    },
+    series: [{
+      name: '涨跌幅',
+      type: 'bar',
+      barWidth: '46%',
+      data: PCT.map(function (v) {
+        return { value: v, itemStyle: { color: v >= 0 ? UP_COLOR : DOWN_COLOR, borderRadius: 3 } };
+      })
+    }]
+  });
+
+  window.addEventListener('resize', resizeCharts);
+}
+
+buildTable();
+
+if (typeof echarts === 'undefined') {
+  document.getElementById('view-chart').innerHTML =
+    '<p style="color:#8b9198;font-size:13px;padding:24px 0;">图表库（ECharts CDN）未能加载，请检查网络后刷新；可点击上方「表」查看完整数值。数据本身已全部写入页面，不依赖网络。</p>';
+} else {
+  renderCharts();
+}
+</script>
+</body>
+</html>
