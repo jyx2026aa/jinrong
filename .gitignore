@@ -10,3 +10,6 @@ __pycache__/
 *.pyo
 .DS_Store
 Thumbs.db
+
+# 手动上传用的临时打包文件
+*.zip
