@@ -1,0 +1,89 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>固定效应在一个回归方程里长什么样</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--line:#e3e6ea;--tx:#1b1f24;--tx2:#5b6572;--acc:#2563eb;--red:#d92d20;--grn:#0f9d58;--amb:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.75 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:32px 20px 80px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:19px;margin:38px 0 12px;padding-left:11px;border-left:4px solid var(--acc)}
+h3{font-size:15px;margin:22px 0 8px;color:var(--tx2)}
+.lead{color:var(--tx2);margin:0 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:14px 0}
+.eq{font:15px/2.4 "SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#f2f4f7;border:1px solid var(--line);border-radius:9px;padding:14px 18px;margin:10px 0;overflow-x:auto;white-space:nowrap}
+.eq .hl{color:var(--acc);font-weight:700}
+.eq .red{color:var(--red);font-weight:700}
+.eq .grn{color:var(--grn);font-weight:700}
+.eq .amb{color:var(--amb);font-weight:700}
+table{border-collapse:collapse;width:100%;font:13px/1.6 Consolas,"SFMono-Regular",monospace;margin:10px 0}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;white-space:nowrap}
+th{background:#eef1f5;font-weight:600;text-align:center}
+td:first-child,th:first-child{text-align:left}
+tbody tr:nth-child(even){background:#fafbfc}
+.scroll{overflow-x:auto}
+.tag{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:600}
+.t-good{background:#e7f6ec;color:var(--grn)} .t-bad{background:#fdeceb;color:var(--red)} .t-warn{background:#fdf3e3;color:var(--amb)}
+.good{color:var(--grn);font-weight:700} .bad{color:var(--red);font-weight:700} .warn{color:var(--amb);font-weight:700}
+.note{background:#fff8e6;border:1px solid #f2d9a0;border-radius:9px;padding:13px 16px;margin:12px 0;font-size:14px}
+.key{background:#eef4ff;border:1px solid #c7d9ff;border-radius:9px;padding:13px 16px;margin:12px 0;font-size:14px}
+.k{font-weight:700;color:var(--acc)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.mono{font-family:Consolas,monospace}
+.small{font-size:13px;color:var(--tx2)}
+</style></head><body><div class="wrap">
+<h1>固定效应，在一个回归方程里到底长什么样</h1>
+<p class="lead">10 个人 × 10 年（2016–2025）= 100 行。<b>y</b> = 月工资（千元），<b>x</b> = 是否已取得大学学历，<b>控制变量</b> = 工龄。</p>
+<div class="key"><b>一句话先说结论：</b>固定效应就是给每个人（或每年）<b>单独发一个截距</b>。
+它把"人与人之间那些永远不变的差异"整个吃掉，只拿<b>同一个人自己跟自己比</b>的信息来估系数。
+所以——<span class="k">如果你的 x 在一个人身上从来不变，个体固定效应下它就被吃得一干二净，系数根本估不出来。</span></div><h2>1. 数据长什么样（长表 long format）</h2><div class="card"><div class="scroll"><table><thead><tr><th>个体</th><th>年份</th><th>工资 y</th><th>大学 D</th><th>工龄</th><th>分组</th></tr></thead><tbody><tr><td>员工01</td><td>2016</td><td>3.38</td><td>0</td><td>3</td><td>始终高中</td></tr><tr><td>员工01</td><td>2017</td><td>3.30</td><td>0</td><td>4</td><td>始终高中</td></tr><tr><td>员工01</td><td>2018</td><td>3.50</td><td>0</td><td>4</td><td>始终高中</td></tr><tr><td>员工01</td><td>2019</td><td>4.43</td><td>0</td><td>5</td><td>始终高中</td></tr><tr><td>员工01</td><td>2020</td><td>4.08</td><td>0</td><td>6</td><td>始终高中</td></tr><tr><td>员工01</td><td>2021</td><td>5.31</td><td>0</td><td>7</td><td>始终高中</td></tr><tr><td>员工01</td><td>2022</td><td>5.55</td><td>0</td><td>8</td><td>始终高中</td></tr><tr><td>员工01</td><td>2023</td><td>6.45</td><td>0</td><td>9</td><td>始终高中</td></tr><tr><td>员工01</td><td>2024</td><td>6.51</td><td>0</td><td>9</td><td>始终高中</td></tr><tr><td>员工01</td><td>2025</td><td>6.99</td><td>0</td><td>10</td><td>始终高中</td></tr><tr><td>员工02</td><td>2016</td><td>2.66</td><td>0</td><td>1</td><td>始终高中</td></tr><tr><td>员工02</td><td>2017</td><td>2.86</td><td>0</td><td>2</td><td>始终高中</td></tr><tr><td>员工02</td><td>2018</td><td>3.07</td><td>0</td><td>3</td><td>始终高中</td></tr><tr><td>员工02</td><td>2019</td><td>4.35</td><td>0</td><td>4</td><td>始终高中</td></tr><tr><td>员工02</td><td>2020</td><td>4.33</td><td>0</td><td>5</td><td>始终高中</td></tr><tr><td>员工02</td><td>2021</td><td>5.41</td><td>0</td><td>5</td><td>始终高中</td></tr><tr><td>员工02</td><td>2022</td><td>5.45</td><td>0</td><td>6</td><td>始终高中</td></tr><tr><td>员工02</td><td>2023</td><td>6.52</td><td>0</td><td>7</td><td>始终高中</td></tr><tr><td>员工02</td><td>2024</td><td>6.49</td><td>0</td><td>8</td><td>始终高中</td></tr><tr><td>员工02</td><td>2025</td><td>7.43</td><td>0</td><td>9</td><td>始终高中</td></tr></tbody></table></div><p class="small">（展示前 20 行，共 100 行。完整数据在 <span class="mono">panel_wage_data.csv</span>）</p></div><div class="card"><h3>面板数据结构：同一个人被观测 10 次</h3>
+<div class="eq">个体 i = 1,2,...,10  ──┬─ t=2016  (y_i,2016 , D_i,2016 , 工龄_i,2016)
+                       ├─ t=2017  (y_i,2017 , D_i,2017 , 工龄_i,2017)
+                       ├─  ...
+                       └─ t=2025  (y_i,2025 , D_i,2025 , 工龄_i,2025)</div>
+<p class="small">100 行 = 10 人 × 10 年。<b>固定效应之所以可能，就是因为同一个 i 出现了不止一次。</b>如果每个人只有 1 行（截面数据），加个体固定效应等于给每个观测一个专属参数，样本当场被吃光。</p></div><h2>2. 四个方程，一个比一个多地加东西</h2><div class="card">
+<h3>A. 混合 OLS（把 100 行当成 100 个互不相干的人）</h3>
+<div class="eq">工资<span class="mono">_it</span> = β₀ + <span class="hl">β₁</span>·大学<span class="mono">_it</span> + β₂·工龄<span class="mono">_it</span> + ε<span class="mono">_it</span></div>
+<p class="small">隐含假设：所有人共用同一个起跑线 β₀。但"能人多半去读了大学"，能力被塞进了 ε 里，和大学学历相关 → β₁ 被污染。</p>
+
+<h3>B. 个体固定效应（+ 每个人一个专属截距 α_i）</h3>
+<div class="eq">工资<span class="mono">_it</span> = <span class="hl">β₁</span>·大学<span class="mono">_it</span> + β₂·工龄<span class="mono">_it</span> + <span class="red">α_i</span> + ε<span class="mono">_it</span></div>
+<div class="eq">展开就是：工资<span class="mono">_it</span> = <span class="hl">β₁</span>·大学<span class="mono">_it</span> + β₂·工龄<span class="mono">_it</span> + <span class="red">α₁·P₁ + α₂·P₂ + … + α₁₀·P₁₀</span> + ε<span class="mono">_it</span></div>
+<p class="small"><span class="mono">P₁…P₁₀</span> 是 10 个人头哑变量。放进软件时要<b>丢掉一个当基准</b>（否则和截距完全共线），所以实际是 <b>9 列</b>。α_i 吸收了能力、家庭背景、性别……<b>一切不随时间变的个人特征</b>。</p>
+
+<h3>C. 双向固定效应（+ 每年一个专属截距 γ_t）</h3>
+<div class="eq">工资<span class="mono">_it</span> = <span class="hl">β₁</span>·大学<span class="mono">_it</span> + β₂·工龄<span class="mono">_it</span> + <span class="red">α_i</span> + <span class="grn">γ_t</span> + ε<span class="mono">_it</span></div>
+<div class="eq">展开：… + <span class="red">α₂·P₂ + … + α₁₀·P₁₀</span> + <span class="grn">γ₂₀₁₇·Y₂₀₁₇ + … + γ₂₀₂₅·Y₂₀₂₅</span> + ε<span class="mono">_it</span></div>
+<p class="small">γ_t 吸收了通胀、行业景气、普调工资这些<b>所有人共同承受的年份冲击</b>。同样丢一个基准年 → <b>9 列</b>。这就是现在论文里的标配。</p>
+</div><h2>3. 那 9+9 列哑变量，在数据里长这样</h2><div class="card"><div class="scroll"><table><thead><tr><th>行</th><th>截距</th><th>大学D</th><th>工龄</th><th>P02</th><th>P03</th><th>P04</th><th>P05</th><th>P06</th><th>P07</th><th>P08</th><th>P09</th><th>P10</th><th>Y2017</th><th>Y2018</th><th>Y2019</th><th>Y2020</th><th>Y2021</th><th>Y2022</th><th>Y2023</th><th>Y2024</th><th>Y2025</th></tr></thead><tbody><tr><td>01/2016</td><td>1</td><td>0</td><td>3</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td>01/2017</td><td>1</td><td>0</td><td>4</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="good">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td>01/2018</td><td>1</td><td>0</td><td>4</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="good">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td>04/2016</td><td>1</td><td>0</td><td>0</td><td class="">0</td><td class="">0</td><td class="bad">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td>04/2017</td><td>1</td><td>0</td><td>1</td><td class="">0</td><td class="">0</td><td class="bad">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="good">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td>04/2018</td><td>1</td><td>0</td><td>2</td><td class="">0</td><td class="">0</td><td class="bad">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="good">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td>10/2016</td><td>1</td><td>1</td><td>4</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="bad">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td>10/2017</td><td>1</td><td>1</td><td>4</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="bad">1</td><td class="good">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr><tr><td>10/2018</td><td>1</td><td>1</td><td>5</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="bad">1</td><td class="">0</td><td class="good">1</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td><td class="">0</td></tr></tbody></table></div><p class="small">红色=该行的个体哑变量点亮；绿色=年份哑变量点亮。每一行在"个体哑变量区"恰好有 1 个 1（或全 0，如果他是被丢掉的那个基准个体），在"年份哑变量区"也恰好有 1 个 1（或全 0）。<b>这就是"固定效应"的全部物理形态：一堆 0/1 列。</b></p></div><h2>4. 估出来差多少</h2><div class="card"><table><thead><tr><th>模型</th><th>β₁（大学）</th><th>标准误</th><th>β₂（工龄）</th><th>标准误</th><th>真值</th></tr></thead><tbody><tr><td>A 混合 OLS（无 FE）</td><td class="bad">1.748</td><td>0.164</td><td>0.480</td><td>0.028</td><td><span class="tag t-bad">真值 0.90</span></td></tr><tr><td>B 个体 FE（9 个个体哑变量）</td><td class="warn">0.997</td><td>0.176</td><td>0.580</td><td>0.019</td><td><span class="tag t-good">真值 0.90</span></td></tr><tr><td>C 双向 FE（9+9 个哑变量）</td><td class="good">0.899</td><td>0.178</td><td>0.338</td><td>0.111</td><td><span class="tag t-good">真值 0.90</span></td></tr><tr><td>B′ 个体 FE（去均值法）</td><td class="warn">0.997</td><td>0.168</td><td>0.580</td><td>0.018</td><td><span class="tag t-good">真值 0.90</span></td></tr><tr><td>C′ 双向 FE（去均值法）</td><td class="good">0.899</td><td>0.161</td><td>0.338</td><td>0.100</td><td><span class="tag t-good">真值 0.90</span></td></tr></tbody></table><p class="small">• 真实数据生成过程里 β₁ = 0.90（大学学历带来 900 元/月）。<br>
+• 混合 OLS 给出 <b class="bad">1.748</b> —— 严重高估，因为它把"能力强的人既去读大学、工资也本来就高"这部分<b>算进了大学的功劳</b>。<br>
+• 一旦加个体 FE，立刻回到 <b class="good">0.997</b>，几乎就是真值。<br>
+• 注意标准误：FE 的 se（0.176）比混合 OLS（0.164）大 —— <b>因为你扔掉了大部分信息，只留组内变异，代价就是不精确。</b><br>
+• B 与 B′、C 与 C′ 系数完全相同 → <b>"加哑变量"和"去均值"是同一件事的两种写法</b>。</p></div><h2>5. 去均值（within 变换）：把每个人的 10 行，减掉他自己的平均</h2><div class="card">
+<div class="eq">工资<span class="mono">_it</span> − <span class="mono">w̄ᵢ</span> = <span class="hl">β₁</span>·(大学<span class="mono">_it</span> − <span class="mono">D̄ᵢ</span>) + β₂·(工龄<span class="mono">_it</span> − <span class="mono">x̄ᵢ</span>) + (ε<span class="mono">_it</span> − <span class="mono">ε̄ᵢ</span>)</div>
+<p class="small">减掉个人均值的同时，α_i 因为不随时间变，<b>直接被减没了</b>：α_i − α_i = 0。这就是"控制固定效应"的全部数学。</p>
+<div class="grid2"><div><h3>员工04（2019 年拿到学历 —— 有信息）</h3><div class="scroll"><table><thead><tr><th>年份</th><th>y</th><th>y−ȳᵢ</th><th>D</th><th>D−D̄ᵢ</th><th>工龄</th><th>工龄−均值</th></tr></thead><tbody><tr><td>2016</td><td>2.84</td><td>-3.17</td><td>0</td><td class="good">-0.70</td><td>0</td><td>-4.20</td></tr><tr><td>2017</td><td>3.69</td><td>-2.32</td><td>0</td><td class="good">-0.70</td><td>1</td><td>-3.20</td></tr><tr><td>2018</td><td>3.81</td><td>-2.19</td><td>0</td><td class="good">-0.70</td><td>2</td><td>-2.20</td></tr><tr><td>2019</td><td>5.36</td><td>-0.65</td><td>1</td><td class="good">+0.30</td><td>3</td><td>-1.20</td></tr><tr><td>2020</td><td>5.87</td><td>-0.13</td><td>1</td><td class="good">+0.30</td><td>4</td><td>-0.20</td></tr><tr><td>2021</td><td>6.46</td><td>+0.46</td><td>1</td><td class="good">+0.30</td><td>5</td><td>+0.80</td></tr><tr><td>2022</td><td>8.14</td><td>+2.13</td><td>1</td><td class="good">+0.30</td><td>6</td><td>+1.80</td></tr><tr><td>2023</td><td>7.76</td><td>+1.75</td><td>1</td><td class="good">+0.30</td><td>7</td><td>+2.80</td></tr><tr><td>2024</td><td>7.99</td><td>+1.98</td><td>1</td><td class="good">+0.30</td><td>7</td><td>+2.80</td></tr><tr><td>2025</td><td>8.16</td><td>+2.15</td><td>1</td><td class="good">+0.30</td><td>7</td><td>+2.80</td></tr></tbody></table></div></div><div><h3>员工01（始终高中学历 —— 零信息）</h3><div class="scroll"><table><thead><tr><th>年份</th><th>y</th><th>y−ȳᵢ</th><th>D</th><th>D−D̄ᵢ</th><th>工龄</th><th>工龄−均值</th></tr></thead><tbody><tr><td>2016</td><td>3.38</td><td>-1.57</td><td>0</td><td>+0.00</td><td>3</td><td>-3.50</td></tr><tr><td>2017</td><td>3.30</td><td>-1.65</td><td>0</td><td>+0.00</td><td>4</td><td>-2.50</td></tr><tr><td>2018</td><td>3.50</td><td>-1.45</td><td>0</td><td>+0.00</td><td>4</td><td>-2.50</td></tr><tr><td>2019</td><td>4.43</td><td>-0.52</td><td>0</td><td>+0.00</td><td>5</td><td>-1.50</td></tr><tr><td>2020</td><td>4.08</td><td>-0.87</td><td>0</td><td>+0.00</td><td>6</td><td>-0.50</td></tr><tr><td>2021</td><td>5.31</td><td>+0.36</td><td>0</td><td>+0.00</td><td>7</td><td>+0.50</td></tr><tr><td>2022</td><td>5.55</td><td>+0.60</td><td>0</td><td>+0.00</td><td>8</td><td>+1.50</td></tr><tr><td>2023</td><td>6.45</td><td>+1.50</td><td>0</td><td>+0.00</td><td>9</td><td>+2.50</td></tr><tr><td>2024</td><td>6.51</td><td>+1.56</td><td>0</td><td>+0.00</td><td>9</td><td>+2.50</td></tr><tr><td>2025</td><td>6.99</td><td>+2.04</td><td>0</td><td>+0.00</td><td>10</td><td>+3.50</td></tr></tbody></table></div></div></div>
+<div class="note"><b>看这两张表的差别：</b>员工04 的 <span class="mono">D−D̄ᵢ</span> 有正有负（学历变了 → 有波动 → 能估 β₁）；
+员工01 的 <span class="mono">D−D̄ᵢ</span> <b>整列全是 0.00</b>（学历从没变 → 减完自己就没了 → 对 β₁ 零贡献）。
+个体固定效应下，<b>只有"变过的人"在说话，"没变过的人"被静音。</b></div></div><h2>6. 那个 90% 的人都会踩的坑</h2>
+<div class="card">
+<div class="note"><b>坑：</b>你真正想问的"上大学对工资的影响"，如果"是否上大学"在样本里<b>对每个人都是常数</b>（18 岁定终身，10 年观测期里从没变过），
+那么个体固定效应<b>在数学上无法估计它</b>。</div>
+<p class="small">我们把 x 换成恒定的"最终是否上过大学"，再做去均值，得到那一列的最大绝对值 = <span class="mono">0.00e+00</span>。</p>
+<div class="eq">大学<span class="mono">_it</span> − <span class="mono">大学̄ᵢ</span> ≡ 0　（因为 大学<span class="mono">_it</span> = 大学<span class="mono">_i</span> 恒定）<br>
+⇒ 这一列全是 0 ⇒ 与个体哑变量<b>完全共线</b> ⇒ (X'X) 不可逆 ⇒ β₁ <span class="red">估不出来</span></div>
+<p class="small">软件表现：Stata 直接 <span class="mono">omitted</span>；R/Python 给一个 NaN 或随便丢掉一列。<b>这不是 bug，是你的识别策略错了。</b></p>
+<div class="key">怎么办？<br>
+① 换识别策略：用 <b>DID / 事件研究</b>（上面"在职专升本"就是这个思路 —— 学历真的变了）；<br>
+② 或者<b>别用个体 FE</b>，改用随机效应 / 加可观测的控制变量去逼近能力；<br>
+③ 或者换一个随时间变的 x（培训时长、加班时长、是否晋升、所在城市）。</div>
+<p class="small">本例中，D 的组内变异只占总变异的 <b>30.6%</b>，10 个人里只有 <b>4</b> 个人的学历发生过变化 ——
+<b>全部识别信息就来自这 4 个人。</b>这就是 FE 标准误变大的原因。</p></div><h2>7. 记住这三句就够了</h2>
+<div class="card">
+<p><b>① 长什么样：</b>方程里多一个 <span class="mono">α_i</span>（和/或 <span class="mono">γ_t</span>），实操就是往设计矩阵里塞 9 个（或 9+9 个）0/1 哑变量列。</p>
+<p><b>② 它在干嘛：</b>把每个个体（每年）的平均水平整个吸走，只用"个体内部的波动"来估系数。等价于先对每个变量做<b>去均值</b>再回归。</p>
+<p><b>③ 代价与前提：</b>只有<b>随时间/随个体变化</b>的 x 才能被估；不变的部分会被吸干。同时标准误会变大，因为可用的变异变少了。</p>
+</div>
+<p class="small" style="text-align:center;margin-top:30px">数据由固定效应演示脚本生成，真实系数 β₁=0.90（大学）、β₂=0.30（工龄）</p>
+</div></body></html>
