@@ -1,0 +1,12 @@
+# 原始大文件与第三方数据（不要上传）
+*.dta
+data/
+raw/
+
+# 本地缓存与编辑器文件
+.workbuddy/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
